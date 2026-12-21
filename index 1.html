@@ -1,0 +1,101 @@
+<!doctype html><html><head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Bingo de Nochebuena</title>
+<meta name="claude:search" content="Bingo de Nochebuena de 16 casillas para dos personas. Cada jugador elige su cartón, con las mismas frases en distinto orden, y toca las casillas cuando ocurren; avisa al hacer línea o bingo.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700&family=Inter:wght@400;600&display=swap">
+<style>
+/* Una columna: título, elegir cartón, rejilla 4x4, aviso */
+:root{--bg:#eef3ef;--fg:#14291f;--card:#fff;--line:#b9cbbf;--mark:#146b3a;--on:#fff;--muted:#4d6458}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f2119;--fg:#eef5f0;--card:#18301f;--line:#37584a;--mark:#1f8a4c;--on:#fff;--muted:#a5bfb0;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f2119;--fg:#eef5f0;--card:#18301f;--line:#37584a;--mark:#1f8a4c;--on:#fff;--muted:#a5bfb0;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:Inter,system-ui,sans-serif}
+main{max-width:860px;margin:auto;padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));text-align:center}
+h1{font:700 1.9rem Fraunces,Georgia,serif;margin:0 0 4px}
+p{color:var(--muted);margin:0 0 14px}
+button{font-family:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);cursor:pointer}
+button:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
+.who{display:flex;gap:8px;margin-bottom:12px}
+.who button{flex:1;padding:11px;border-radius:99px;font-weight:600;font-size:15px}
+.who button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+#grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#grid button{aspect-ratio:3/4;padding:3px;border-radius:9px;font-size:clamp(10.5px,3vw,13px);line-height:1.25;overflow-wrap:break-word;hyphens:auto}
+#grid button[aria-pressed="true"]{background:var(--mark);border:3px solid #e3b23c;color:var(--on);font-weight:600;position:relative}
+#grid button[aria-pressed="true"]::after{content:"★";position:absolute;top:2px;right:4px;color:#ffd76a;font-size:13px}
+#msg{font:700 1.5rem Fraunces,Georgia,serif;color:var(--fg);min-height:2.2em;margin:14px 0}
+#reset{padding:8px 16px;border-radius:99px;background:none}
+#play{display:grid;gap:16px;align-items:start;grid-template-columns:minmax(0,1fr)}
+@media (min-width:760px){#play{grid-template-columns:minmax(0,480px) minmax(0,1fr)}}
+aside,#editor{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+aside h2,#editor h2{font:700 1.15rem Fraunces,Georgia,serif;margin:0 0 8px}
+aside ul{margin:0;padding-left:18px}aside li{margin-bottom:8px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.tools button{padding:8px 16px;border-radius:99px}
+#editor{margin-top:14px}
+#editor label{display:block;margin-bottom:8px;color:var(--muted)}
+input{box-sizing:border-box;width:100%;font:16px Inter,system-ui,sans-serif;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
+#link{margin-top:8px}
+</style>
+<main lang="es">
+<h1>Bingo de Nochebuena</h1>
+<p>Elige tu cartón y toca lo que vaya pasando</p>
+<div class="who"><button id="p0">Cartón de Ana</button><button id="p1">Cartón de él</button></div>
+<div id="play"><div><div id="grid"></div>
+<div id="msg" aria-live="polite"></div>
+</div>
+<aside aria-live="polite"><h2 id="titulo">Líneas conseguidas</h2><ul id="wins"></ul></aside></div>
+<div class="tools"><button id="edit">Editar textos</button><button id="share" hidden>Copiar enlace para él</button><button id="reset">Borrar mis marcas</button></div>
+<input id="link" readonly hidden aria-label="Enlace para compartir">
+<section id="editor" hidden></section>
+</main>
+<script>
+// Las 16 casillas: cambiar aquí
+let C=["Caballos islandeses", "Prostituta danesa", "Taxi noruego", "Los Beatles", "Siguejo en Londres", "¿Cómo se llama eso? (eco)", "Mencionar a Boyero", "Viajes de esquí / Criticar a Pacheco", "Kilómetros en bici", "¿Burque está casado?", "¡Qué suerte cuando comprasteis la casa!", "Pendiente de elegir 12", "Pendiente de elegir 13", "Pendiente de elegir 14", "Pendiente de elegir 15", "Pendiente de elegir 16"];
+const ORDEN=[[6,11,0,13,2,9,15,4,12,1,7,10,3,14,8,5],[9,3,14,7,12,5,1,10,0,15,4,8,11,2,6,13]];
+const L=[0,1,2,3].map(i=>[0,1,2,3].map(j=>i*4+j));
+const NOMBRES=["Fila 1","Fila 2","Fila 3","Fila 4","Bingo"];
+let T=["El otro friega los platos","Masaje de 10 minutos","Eliges la peli de Navidad","Desayuno en la cama","Cena preparada por el otro"];
+let p=0,M=[[],[]];
+try{const s=JSON.parse(localStorage.getItem("bingo-navidad-v2"));if(s){p=s.p;M=s.M}}catch(e){}
+const $=id=>document.getElementById(id);
+const ok=(a,n)=>Array.isArray(a)&&a.length===n&&a.every(x=>typeof x==="string");
+function textos(d){if(d&&ok(d.c,16)&&ok(d.l,5)){C=d.c;T=d.l}}
+try{textos(JSON.parse(localStorage.getItem("bingo-textos-navidad-v2")))}catch(e){}
+function saveT(){try{localStorage.setItem("bingo-textos-navidad-v2",JSON.stringify({c:C,l:T}))}catch(e){}}
+// Enlace compartido: los textos viajan detrás de la almohadilla
+function leer(){if(!location.hash.startsWith("#t-"))return;
+  try{const b=atob(location.hash.slice(3).replace(/-/g,"+").replace(/_/g,"/"));
+    textos(JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0)))));saveT();
+    p=1;history.replaceState(null,"",location.pathname)}catch(e){}}
+function enlace(){const b=String.fromCharCode(...new TextEncoder().encode(JSON.stringify({c:C,l:T})));
+  return location.origin+location.pathname+"#t-"+btoa(b).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+function save(){try{localStorage.setItem("bingo-navidad-v2",JSON.stringify({p,M}))}catch(e){}}
+function draw(){
+  [0,1].forEach(i=>$("p"+i).setAttribute("aria-pressed",i===p));
+  $("grid").replaceChildren(...ORDEN[p].map((c,pos)=>{
+    const b=document.createElement("button");b.textContent=C[c];
+    b.setAttribute("aria-pressed",M[p].includes(c));
+    b.onclick=()=>{M[p]=M[p].includes(c)?M[p].filter(x=>x!==c):[...M[p],c];save();draw()};
+    return b}));
+  const bingo=ORDEN[p].every(c=>M[p].includes(c));
+  const won=bingo?[4]:L.map((l,i)=>l.every(x=>M[p].includes(ORDEN[p][x]))?i:-1).filter(i=>i>=0);
+  $("titulo").textContent=bingo?"Premio del bingo":"Líneas conseguidas";
+  $("msg").textContent=bingo?"🎉 ¡BINGO!":won.length?(won.length>1?"🎄 ¡"+won.length+" líneas!":"🎄 ¡LÍNEA!"):"";
+  $("wins").replaceChildren(...(won.length?won.map(i=>{const li=document.createElement("li"),n=document.createElement("strong");n.textContent=NOMBRES[i]+": ";li.append(n,T[i]);return li}):[Object.assign(document.createElement("li"),{textContent:"Todavía ninguna"})]));
+}
+[0,1].forEach(i=>$("p"+i).onclick=()=>{p=i;save();draw()});
+let sure=false;
+$("reset").onclick=e=>{if(!sure){sure=true;e.target.textContent="Toca otra vez para borrar";setTimeout(()=>{sure=false;e.target.textContent="Borrar mis marcas"},3000);return}sure=false;e.target.textContent="Borrar mis marcas";M[p]=[];save();draw()};
+function editor(){
+  const campo=(t,v,set)=>{const l=document.createElement("label"),i=document.createElement("input");l.textContent=t;i.value=v;i.oninput=()=>{set(i.value);saveT();draw();$("link").hidden=true};l.append(i);return l};
+  const h=t=>Object.assign(document.createElement("h2"),{textContent:t});
+  $("editor").replaceChildren(h("Casillas"),...C.map((v,i)=>campo("Casilla "+(i+1),v,x=>C[i]=x)),h("Premios: filas y bingo"),...T.map((v,i)=>campo(NOMBRES[i],v,x=>T[i]=x)));
+}
+$("edit").onclick=()=>{const e=$("editor");e.hidden=!e.hidden;$("edit").textContent=e.hidden?"Editar textos":"Cerrar edición";if(!e.hidden){editor();e.scrollIntoView()}};
+$("share").hidden=!location.protocol.startsWith("http")||/claude/.test(location.hostname);
+$("share").onclick=()=>{const u=enlace(),i=$("link");const manual=()=>{i.hidden=false;i.value=u;i.select()};
+  navigator.clipboard?navigator.clipboard.writeText(u).then(()=>{$("share").textContent="Enlace copiado";setTimeout(()=>$("share").textContent="Copiar enlace para él",2500)},manual):manual()};
+addEventListener("hashchange",()=>{leer();draw()});
+leer();draw();
+</script>
+
+</body></html>
