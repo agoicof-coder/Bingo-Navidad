@@ -19,8 +19,23 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
 .who button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
 #grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
 #grid button{aspect-ratio:3/4;padding:3px;border-radius:9px;font-size:clamp(10.5px,3vw,13px);line-height:1.25;overflow-wrap:break-word;hyphens:auto}
-#grid button[aria-pressed="true"]{background:var(--mark);border:3px solid #e3b23c;color:var(--on);font-weight:600;position:relative}
-#grid button[aria-pressed="true"]::after{content:"★";position:absolute;top:2px;right:4px;color:#ffd76a;font-size:13px}
+#grid button[aria-pressed="true"]{
+  background:#779b83;
+  border:2px solid #d9b96e;
+  color:#fffdf5;
+  font-weight:600;
+  position:relative;
+  padding-bottom:22px;
+}
+#grid button[aria-pressed="true"]::after{
+  content:"★";
+  position:absolute;
+  bottom:4px;
+  left:50%;
+  transform:translateX(-50%);
+  color:#ffe29a;
+  font-size:16px;
+}
 #msg{font:700 1.5rem Fraunces,Georgia,serif;color:var(--fg);min-height:2.2em;margin:14px 0}
 #reset{padding:8px 16px;border-radius:99px;background:none}
 #play{display:grid;gap:16px;align-items:start;grid-template-columns:minmax(0,1fr)}
